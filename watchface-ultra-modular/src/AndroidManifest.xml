@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    package="com.vencut.watchface.ultramodular"
+    android:versionCode="11"
+    android:versionName="5.0.1">
+
+    <uses-sdk
+        android:minSdkVersion="36"
+        android:targetSdkVersion="36" />
+
+    <uses-feature android:name="android.hardware.type.watch" />
+
+    <application
+        android:label="@string/app_name"
+        android:icon="@drawable/ic_launcher"
+        android:hasCode="false"
+        android:allowBackup="false"
+        android:supportsRtl="false">
+
+        <property
+            android:name="com.google.wear.watchface.format.version"
+            android:value="4" />
+
+        <property
+            android:name="com.google.wear.watchface.format.publisher"
+            android:value="UltraModular" />
+    </application>
+</manifest>

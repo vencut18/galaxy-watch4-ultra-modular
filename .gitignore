@@ -1,0 +1,22 @@
+# Signing keys & secrets (never commit!)
+*.jks
+*.keystore
+*.idsig
+*.pk8
+*.pem
+
+# Build outputs & intermediates
+build/
+**/build/
+*.apk
+*.aab
+*.dex
+*.class
+*.log
+
+# OS & editor
+.DS_Store
+__pycache__/
+*.pyc
+.vscode/
+.idea/

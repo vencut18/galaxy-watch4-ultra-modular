@@ -1,0 +1,991 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Ultra Modular Studio — Galaxy Watch 4 Classic</title>
+<style>
+  :root {
+    --bg: #0b0d11;
+    --panel: #13161d;
+    --panel-2: #191d26;
+    --border: #262c38;
+    --text: #eef1f6;
+    --muted: #8b95a7;
+    --accent: #ff6b1a;
+    --emerald: #10b981;
+    --radius: 16px;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    background: radial-gradient(circle at 22% 18%, #161b26 0%, var(--bg) 52%);
+    color: var(--text);
+    font-family: "Liberation Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    min-height: 100vh;
+    padding: 24px;
+    line-height: 1.45;
+  }
+  .wrap { max-width: 1220px; margin: 0 auto; }
+  header {
+    display: flex; flex-wrap: wrap; gap: 12px; align-items: center; justify-content: space-between;
+    margin-bottom: 22px; padding-bottom: 16px; border-bottom: 1px solid var(--border);
+  }
+  header h1 { font-size: 22px; letter-spacing: -0.02em; font-weight: 700; }
+  header h1 span { color: var(--accent); }
+  header p { font-size: 13px; color: var(--muted); }
+  .pill-row { display: flex; gap: 8px; flex-wrap: wrap; }
+  .badge {
+    font-size: 11px; font-weight: 700; padding: 5px 10px; border-radius: 999px;
+    background: var(--panel-2); border: 1px solid var(--border); color: var(--muted);
+    letter-spacing: 0.03em;
+  }
+  .badge.ok { color: #34d399; border-color: #1f5c45; background: #0d2119; }
+
+  .grid {
+    display: grid;
+    grid-template-columns: 440px 1fr;
+    gap: 24px;
+    align-items: start;
+  }
+  @media (max-width: 960px) {
+    .grid { grid-template-columns: 1fr; }
+    .stage-col { position: static !important; }
+  }
+
+  .stage-col {
+    position: sticky; top: 20px;
+    background: var(--panel); border: 1px solid var(--border);
+    border-radius: 22px; padding: 22px; display: flex; flex-direction: column; align-items: center; gap: 15px;
+  }
+  .mode-tabs {
+    display: flex; gap: 6px; width: 100%; background: var(--bg);
+    padding: 4px; border-radius: 12px; border: 1px solid var(--border);
+  }
+  .mode-tabs button {
+    flex: 1; background: transparent; border: none; color: var(--muted);
+    font-size: 12px; font-weight: 700; padding: 8px 6px; border-radius: 9px; cursor: pointer;
+    transition: all 0.18s ease;
+  }
+  .mode-tabs button.active { background: var(--panel-2); color: var(--text); box-shadow: 0 2px 8px rgba(0,0,0,0.4); }
+
+  .watch-shell {
+    width: 376px; height: 376px; border-radius: 50%;
+    padding: 16px;
+    background: conic-gradient(from 40deg, #3c424d, #191c22 18%, #525967 36%, #16181e 56%, #454b58 76%, #191c22 92%, #3c424d);
+    box-shadow: 0 24px 60px rgba(0,0,0,0.65), inset 0 2px 4px rgba(255,255,255,0.18), inset 0 -4px 10px rgba(0,0,0,0.8);
+    position: relative;
+    display: grid; place-items: center;
+    user-select: none;
+  }
+  .watch-shell::after {
+    content: ""; position: absolute; inset: 7px; border-radius: 50%;
+    border: 1px dashed rgba(255,255,255,0.14); pointer-events: none;
+  }
+  canvas#watchCanvas {
+    width: 344px; height: 344px; border-radius: 50%; background: #000;
+    box-shadow: inset 0 0 18px rgba(0,0,0,0.9);
+    display: block; cursor: crosshair;
+  }
+  .stage-hint { font-size: 12px; color: var(--muted); text-align: center; min-height: 34px; }
+  .impact-box {
+    width: 100%; background: var(--bg); border: 1px solid var(--border);
+    border-radius: 14px; padding: 12px 14px; font-size: 12px;
+  }
+  .impact-top { display: flex; justify-content: space-between; margin-bottom: 6px; font-weight: 700; }
+  .meter { height: 7px; background: #202530; border-radius: 99px; overflow: hidden; }
+  .meter > div { height: 100%; background: var(--emerald); border-radius: 99px; transition: width 0.25s, background 0.25s; }
+  .impact-sub { color: var(--muted); margin-top: 6px; font-size: 11px; }
+
+  .controls-col { display: flex; flex-direction: column; gap: 16px; }
+  .card {
+    background: var(--panel); border: 1px solid var(--border);
+    border-radius: var(--radius); padding: 18px;
+  }
+  .card h2 {
+    font-size: 13px; text-transform: uppercase; letter-spacing: 0.08em;
+    color: var(--muted); margin-bottom: 12px; display: flex; align-items: center; justify-content: space-between;
+  }
+  .card h2 span { font-size: 11px; text-transform: none; letter-spacing: 0; color: #6c7689; }
+  .sub-lbl { font-size: 11px; color: #7e889b; font-weight: 700; margin: 10px 0 6px; letter-spacing: 0.04em; text-transform: uppercase; }
+  .chip-group { display: flex; flex-wrap: wrap; gap: 8px; }
+  .chip {
+    background: var(--panel-2); border: 1px solid var(--border); color: var(--text);
+    padding: 8px 13px; border-radius: 11px; font-size: 13px; font-weight: 600;
+    cursor: pointer; display: inline-flex; align-items: center; gap: 7px; transition: 0.16s;
+  }
+  .chip:hover { border-color: #465066; }
+  .chip.active { border-color: var(--accent); background: rgba(255,107,26,0.14); color: #fff; }
+  .swatch { width: 12px; height: 12px; border-radius: 50%; border: 1px solid rgba(255,255,255,0.28); }
+  .font-sample { font-size: 13px; opacity: 0.9; padding: 1px 6px; border-radius: 6px; background: rgba(255,255,255,0.06); }
+
+  .toggles { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 10px; }
+  .toggle-item {
+    display: flex; align-items: flex-start; justify-content: space-between; gap: 10px;
+    background: var(--panel-2); border: 1px solid var(--border);
+    border-radius: 13px; padding: 12px; cursor: pointer; transition: 0.16s;
+  }
+  .toggle-item:hover { border-color: #3f485c; }
+  .toggle-item.on { border-color: rgba(255,107,26,0.65); background: rgba(255,107,26,0.08); }
+  .toggle-title { font-size: 13px; font-weight: 700; display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+  .tag-new { font-size: 9px; font-weight: 800; padding: 2px 5px; border-radius: 5px; background: #ff6b1a22; color: #ff8c4c; border: 1px solid #ff6b1a55; text-transform: uppercase; }
+  .tag-zero { font-size: 9px; font-weight: 800; padding: 2px 5px; border-radius: 5px; background: #10b98120; color: #34d399; border: 1px solid #10b98155; text-transform: uppercase; }
+  .toggle-desc { font-size: 11.5px; color: var(--muted); margin-top: 3px; }
+  .switch {
+    flex-shrink: 0; width: 38px; height: 22px; border-radius: 99px; background: #2c3342;
+    position: relative; transition: 0.18s; margin-top: 2px;
+  }
+  .switch::after {
+    content: ""; width: 16px; height: 16px; border-radius: 50%; background: #fff;
+    position: absolute; top: 3px; left: 3px; transition: 0.18s;
+  }
+  .toggle-item.on .switch { background: var(--accent); }
+  .toggle-item.on .switch::after { transform: translateX(16px); }
+
+  .sliders { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 14px; margin-top: 6px; }
+  .slider-box label { display: flex; justify-content: space-between; font-size: 12px; color: var(--muted); margin-bottom: 6px; font-weight: 600; }
+  .slider-box label b { color: var(--text); }
+  input[type=range] { width: 100%; accent-color: var(--accent); cursor: pointer; }
+
+  .anim-demo {
+    display: flex; align-items: center; gap: 12px; margin-top: 10px;
+    background: var(--bg); padding: 10px 12px; border-radius: 12px; border: 1px solid var(--border);
+  }
+  .anim-track { flex: 1; height: 8px; border-radius: 99px; background: #222836; position: relative; overflow: hidden; }
+  .anim-puck {
+    position: absolute; top: 0; left: 0; width: 32%; height: 100%; border-radius: 99px;
+    background: var(--accent); animation: slide 1.4s ease-in-out infinite alternate;
+  }
+  .anim-puck.fast { background: #34d399; animation-duration: 0.7s; }
+  @keyframes slide { from { left: 0%; } to { left: 68%; } }
+
+  .summary-box {
+    background: var(--bg); border: 1px solid var(--border); border-radius: 12px;
+    padding: 12px; font-family: "Liberation Mono", "DejaVu Sans Mono", ui-monospace, monospace; font-size: 12px;
+    color: #d7deeb; white-space: pre-wrap; max-height: 220px; overflow-y: auto;
+  }
+  .btn-copy {
+    flex: 1; padding: 13px; border-radius: 12px; border: none;
+    background: var(--accent); color: #fff; font-weight: 700; font-size: 14px; cursor: pointer;
+    transition: transform 0.12s, filter 0.15s;
+  }
+  .btn-copy:hover { filter: brightness(1.08); }
+  .btn-copy:active { transform: scale(0.99); }
+  .btn-row { display: flex; gap: 10px; margin-top: 12px; }
+  .btn-sec {
+    padding: 13px 16px; border-radius: 12px; border: 1px solid var(--border);
+    background: var(--panel-2); color: var(--text); font-weight: 700; font-size: 13px; cursor: pointer;
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div>
+      <h1>Ultra Modular <span>Studio</span></h1>
+      <p>Interactive local preview for your Galaxy Watch 4 Classic (SM-R895F · 450×450 · WFF v4). Toggle features, copy your picks, paste them back in chat.</p>
+    </div>
+    <div class="pill-row">
+      <span class="badge ok">100% Local · Verified</span>
+      <span class="badge">Zero Watch Changes</span>
+    </div>
+  </header>
+
+  <div class="grid">
+    <!-- Sticky Watch Preview -->
+    <div class="stage-col">
+      <div class="mode-tabs">
+        <button id="tabNormal" class="active" onclick="setPreviewMode('normal')">Active</button>
+        <button id="tabCharging" onclick="setPreviewMode('charging')">⚡ Reactor</button>
+        <button id="tabAod" onclick="setPreviewMode('aod')">AOD</button>
+        <button id="tabDial" onclick="setPreviewMode('dial')">Bezel App</button>
+      </div>
+
+      <div class="watch-shell">
+        <canvas id="watchCanvas"></canvas>
+      </div>
+
+      <p class="stage-hint" id="stageHint">Move mouse over watch to test <b>wrist-tilt parallax</b> · Switch tabs above to preview <b>Charging Reactor</b>, <b>AOD</b>, or <b>Bezel App</b>!</p>
+
+      <div class="impact-box">
+        <div class="impact-top">
+          <span>Estimated Battery Impact (Active)</span>
+          <span id="impactLabel" style="color:#34d399">Ultra-Low</span>
+        </div>
+        <div class="meter"><div id="impactBar" style="width:18%"></div></div>
+        <div class="impact-sub" id="impactNote">AOD always reverts to pure #000000 OLED black for zero burn-in &amp; maximum standby life.</div>
+      </div>
+    </div>
+
+    <!-- Controls -->
+    <div class="controls-col">
+      <!-- Appearance -->
+      <div class="card">
+        <h2>Appearance &amp; Accent Color</h2>
+        <div class="sub-lbl" style="margin-top:0">Appearance Mode</div>
+        <div class="chip-group" id="appearanceChips">
+          <button type="button" class="chip active" data-val="dark"><span class="swatch" style="background:#000"></span>OLED Dark</button>
+          <button type="button" class="chip" data-val="light"><span class="swatch" style="background:#f2f4f7"></span>Daylight Light</button>
+          <button type="button" class="chip" data-val="red"><span class="swatch" style="background:#ef4444"></span>Nightstand Red</button>
+        </div>
+        <div class="sub-lbl">Accent Theme</div>
+        <div class="chip-group" id="accentChips">
+          <button type="button" class="chip active" data-val="orange"><span class="swatch" style="background:#ff6b1a"></span>Ultra Orange</button>
+          <button type="button" class="chip" data-val="blue"><span class="swatch" style="background:#0ea5e9"></span>Titanium Blue</button>
+          <button type="button" class="chip" data-val="green"><span class="swatch" style="background:#10b981"></span>Activity Green</button>
+          <button type="button" class="chip" data-val="white"><span class="swatch" style="background:#94a3b8"></span>Stealth White</button>
+        </div>
+      </div>
+
+      <!-- Side Arcs & Typography -->
+      <div class="card">
+        <h2>Side Arcs &amp; Typography <span>Updates watch live</span></h2>
+        <div class="sub-lbl" style="margin-top:0">Side Arcs <b id="arcsStatus" style="color:var(--accent);margin-left:6px">Clean (No Arcs)</b></div>
+        <div class="chip-group" id="arcsChips">
+          <button type="button" class="chip active" data-val="none">Clean (No Arcs)</button>
+          <button type="button" class="chip" data-val="dayhour">Day &amp; Hour Progress</button>
+          <button type="button" class="chip" data-val="stepsbat">Steps &amp; Battery</button>
+        </div>
+        <div class="sub-lbl">Typography <b id="fontStatus" style="color:var(--accent);margin-left:6px">Ultra Bold</b></div>
+        <div class="chip-group" id="fontChips">
+          <button type="button" class="chip active" data-val="bold">
+            <span class="font-sample" style="font-family:'Liberation Sans',sans-serif;font-weight:700">4:29</span> Ultra Bold
+          </button>
+          <button type="button" class="chip" data-val="mono">
+            <span class="font-sample" style="font-family:'Liberation Mono','DejaVu Sans Mono',monospace;font-weight:700">4:29</span> Chrono Mono
+          </button>
+          <button type="button" class="chip" data-val="light">
+            <span class="font-sample" style="font-family:'Liberation Sans',sans-serif;font-weight:400">4:29</span> Ultra Thin
+          </button>
+        </div>
+      </div>
+
+      <!-- Visual Features Toggle Grid -->
+      <div class="card">
+        <h2>Visual &amp; Watch Face Features <span>Click to preview &amp; select</span></h2>
+        <div class="toggles" id="featureToggles"></div>
+      </div>
+
+      <!-- Bottom-Right Card Slot Preview -->
+      <div class="card">
+        <h2>Bottom-Right Card (Customizable)</h2>
+        <div class="chip-group" id="rightSlotChips">
+          <button type="button" class="chip active" data-val="bpm">Heart Rate (BPM)</button>
+          <button type="button" class="chip" data-val="sleep">Sleep (Last Night)</button>
+          <button type="button" class="chip" data-val="baro">Barometer (hPa)</button>
+          <button type="button" class="chip" data-val="spo2">Blood Oxygen (SpO2)</button>
+          <button type="button" class="chip" data-val="water">Water Intake</button>
+        </div>
+      </div>
+
+      <!-- Live Simulators -->
+      <div class="card">
+        <h2>Live Test Sliders</h2>
+        <div class="sliders">
+          <div class="slider-box">
+            <label>Heart Rate (BPM) <b id="bpmVal">72</b></label>
+            <input type="range" id="bpmSlider" min="45" max="175" value="72" />
+          </div>
+          <div class="slider-box">
+            <label>Steps Goal % <b id="stepsVal">42%</b></label>
+            <input type="range" id="stepsSlider" min="0" max="100" value="42" />
+          </div>
+          <div class="slider-box">
+            <label>Battery % <b id="batVal">68%</b></label>
+            <input type="range" id="batSlider" min="5" max="100" value="68" />
+          </div>
+        </div>
+      </div>
+
+      <!-- Whole-Watch & Bonus Add-ons -->
+      <div class="card">
+        <h2>Whole-Watch &amp; Bonus Upgrades</h2>
+        <div class="toggles" id="systemToggles"></div>
+        <div class="anim-demo">
+          <span style="font-size:11px;color:var(--muted);width:72px;font-weight:700">1.0× Stock</span>
+          <div class="anim-track"><div class="anim-puck"></div></div>
+        </div>
+        <div class="anim-demo">
+          <span style="font-size:11px;color:#34d399;width:72px;font-weight:700">0.5× Snappy</span>
+          <div class="anim-track"><div class="anim-puck fast"></div></div>
+        </div>
+      </div>
+
+      <!-- Selection Export -->
+      <div class="card">
+        <h2>Your Selected Setup</h2>
+        <div class="summary-box" id="summaryBox"></div>
+        <div class="btn-row">
+          <button type="button" class="btn-copy" id="copyBtn">Copy My Selection to Paste in Chat</button>
+          <button type="button" class="btn-sec" id="resetBtn">Reset</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+const ACCENTS = {
+  orange: { hex: "#FF6B1A", track: "#2A1A10", label: "Ultra Orange" },
+  blue:   { hex: "#0EA5E9", track: "#10202B", label: "Titanium Blue" },
+  green:  { hex: "#10B981", track: "#0E241C", label: "Activity Green" },
+  white:  { hex: "#94A3B8", track: "#222428", label: "Stealth White" },
+};
+
+const ARCS_LABELS = {
+  none: "Clean (No Arcs)",
+  dayhour: "Day & Hour Progress",
+  stepsbat: "Steps & Battery",
+};
+
+const FONT_CONFIG = {
+  bold:  { label: "Ultra Bold",  stack: '"Liberation Sans", Arial, sans-serif',              timeWeight: "700", timeSize: 112, secSize: 34, labelWeight: "700" },
+  mono:  { label: "Chrono Mono", stack: '"Liberation Mono", "DejaVu Sans Mono", monospace',  timeWeight: "700", timeSize: 84,  secSize: 29, labelWeight: "700" },
+  light: { label: "Ultra Thin",  stack: '"Liberation Sans", Arial, sans-serif',              timeWeight: "400", timeSize: 116, secSize: 34, labelWeight: "600" },
+};
+
+const FEATURES = [
+  { id: "twinComet", name: "Tourbillon Twin Comet", tag: "new", desc: "Second dimmer 180°-opposite tail spark chasing the main laser comet around the bezel.", on: false, bat: 4 },
+  { id: "sunburst", name: "Sapphire Sunburst Sheen", tag: "new", desc: "Ultra-faint radial brushed-metal shimmer that shifts with wrist tilt like a mechanical crystal.", on: false, bat: 2 },
+  { id: "hrZoneGlow", name: "Live HR Zone Pulse", tag: "new", desc: "BPM card pulses gently & auto-shifts color by heart rate (Blue <60 · Green 60–99 · Amber 100–129 · Red 130+).", on: true, bat: 2 },
+  { id: "compassRing", name: "Aerospace Degree Numerals", tag: "new", desc: "Subtle 05·10·15… indices around the outer dial ring (auto-adjusts spacing when Side Arcs are ON).", on: false, bat: 0 },
+  { id: "utcBadge", name: "Dual-Time UTC Mini Badge", tag: "new", desc: "Compact live UTC clock neatly tucked under the Date pill for travel/pilot vibes.", on: false, bat: 0 },
+  { id: "minutePip", name: "Minute Horizon Chevron", tag: "zero", desc: "Already live: triangular marker on the inner titanium ring tracking exact minute position.", on: true, bat: 0 },
+  { id: "horizonBar", name: "Horizon Accent Divider", tag: "zero", desc: "Already live: sleek glowing horizontal rule separating monumental time and metric cards.", on: true, bat: 0 },
+  { id: "glowHalo", name: "Depth Radial Halo", tag: "zero", desc: "Already live: subtle ambient glow behind hero time with gentle wrist-tilt parallax.", on: true, bat: 0 },
+  { id: "reactor", name: "Charging Reactor Mode", tag: "zero", desc: "Already live: pulsing emerald corona + emerald time + 2× comet sweep while charging (0% off-charger cost).", on: true, bat: 0 },
+  { id: "glassBorders", name: "Luminous Accent Borders", tag: "new", desc: "Subtle hairline accent glow on the bottom Steps & BPM card outlines instead of neutral gray.", on: false, bat: 0 },
+];
+
+const SYSTEM_EXTRAS = [
+  { id: "anim05x", name: "0.5× System Animation Speed", tag: "zero", desc: "Cuts One UI window/transition/animator scales in half — every swipe & launch feels 2× snappier (reversible).", on: false },
+  { id: "radialApp", name: "Bonus #6: Bezel Radial Dial App", tag: "zero", desc: "Standalone ~100 KB app: twist your physical bezel + haptics to launch Flashlight, Timer, Workout, HR, Wi-Fi & Battery (0% bg drain).", on: false },
+  { id: "raiseTalk", name: "Raise-to-Talk Gemini", tag: "new", desc: "Turns on setting_raise_to_talk_on=1 so lifting your wrist & speaking wakes Google Gemini hands-free.", on: false },
+  { id: "stepsBar", name: "Keep Steps Micro Progress Bar", tag: "zero", desc: "Already live: thin colored live goal bar tucked inside the bottom edge of the Steps card.", on: true },
+];
+
+const DIAL_APPS = [
+  { name: "Flashlight", sub: "Quick Torch", color: "#FBBF24", icon: "☀" },
+  { name: "Workout", sub: "Samsung Health", color: "#10B981", icon: "⚡" },
+  { name: "Timer", sub: "Countdown", color: "#FF6B1A", icon: "⏱" },
+  { name: "Heart Rate", sub: "Live BPM", color: "#F43F5E", icon: "♥" },
+  { name: "Media", sub: "Now Playing", color: "#A855F7", icon: "♪" },
+  { name: "Wi-Fi", sub: "Settings", color: "#0EA5E9", icon: "◉" },
+  { name: "Battery", sub: "Status", color: "#34D399", icon: "⚡" },
+  { name: "Compass", sub: "Bearing", color: "#94A3B8", icon: "▲" },
+];
+
+const state = {
+  previewMode: "normal",
+  appearance: "dark",
+  accent: "orange",
+  arcs: "none",
+  font: "bold",
+  rightSlot: "bpm",
+  bpm: 72,
+  stepsPct: 42,
+  battery: 68,
+  tiltX: 0,
+  tiltY: 0,
+  dialAngle: 0,
+  dialTarget: 0,
+  dialIndex: 0,
+  dialFlashUntil: 0,
+};
+
+const featureMap = Object.fromEntries(FEATURES.map(f => [f.id, f.on]));
+const systemMap = Object.fromEntries(SYSTEM_EXTRAS.map(s => [s.id, s.on]));
+
+// HiDPI crisp canvas setup (logical coordinates stay 0..450!)
+const canvas = document.getElementById("watchCanvas");
+const ctx = canvas.getContext("2d");
+const DPR = Math.min(2, window.devicePixelRatio || 1);
+canvas.width = 450 * DPR;
+canvas.height = 450 * DPR;
+ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+
+function syncThemeVar() {
+  const col = state.appearance === "red" ? "#EF4444" : ACCENTS[state.accent].hex;
+  document.documentElement.style.setProperty("--accent", col);
+}
+
+function renderToggleGrid(elId, items, map) {
+  const el = document.getElementById(elId);
+  el.innerHTML = "";
+  items.forEach(item => {
+    const div = document.createElement("div");
+    div.className = "toggle-item" + (map[item.id] ? " on" : "");
+    div.innerHTML = `
+      <div>
+        <div class="toggle-title">${item.name} <span class="${item.tag === 'new' ? 'tag-new' : 'tag-zero'}">${item.tag === 'new' ? 'NEW' : '0% EXTRA'}</span></div>
+        <div class="toggle-desc">${item.desc}</div>
+      </div>
+      <div class="switch"></div>
+    `;
+    div.onclick = () => {
+      map[item.id] = !map[item.id];
+      div.classList.toggle("on", map[item.id]);
+      if (item.id === "reactor" && state.previewMode === "charging" && !map.reactor) {
+        setPreviewMode("normal");
+      } else if (elId === "featureToggles" && (state.previewMode === "dial" || state.previewMode === "aod")) {
+        setPreviewMode("normal");
+      }
+      updateSummary();
+    };
+    el.appendChild(div);
+  });
+}
+
+function bindChips(elId, key, statusElId, labelMap) {
+  const wrap = document.getElementById(elId);
+  wrap.querySelectorAll(".chip").forEach(btn => {
+    btn.addEventListener("click", () => {
+      wrap.querySelectorAll(".chip").forEach(b => b.classList.remove("active"));
+      btn.classList.add("active");
+      state[key] = btn.dataset.val;
+      if (statusElId && labelMap) {
+        document.getElementById(statusElId).textContent = labelMap[state[key]];
+      }
+      syncThemeVar();
+      // Auto-switch back to Active watch preview so changes are ALWAYS immediately visible!
+      if (state.previewMode === "dial") {
+        setPreviewMode("normal");
+      } else if (state.previewMode === "aod" && (key === "arcs" || key === "rightSlot")) {
+        setPreviewMode("normal");
+      }
+      updateSummary();
+    });
+  });
+}
+
+function setPreviewMode(m) {
+  state.previewMode = m;
+  ["Normal", "Charging", "Aod", "Dial"].forEach(k => {
+    document.getElementById("tab" + k).classList.toggle("active", k.toLowerCase() === m);
+  });
+  const hint = document.getElementById("stageHint");
+  if (m === "dial") {
+    hint.innerHTML = "<b>Scroll wheel</b> or click left/right edge to twist bezel · <b>Click center</b> to launch selected app!";
+  } else if (m === "charging" && !featureMap.reactor) {
+    hint.innerHTML = "<b>Charging Reactor Mode</b> toggle is OFF — turn it on below to see the emerald reactor!";
+  } else if (m === "aod") {
+    hint.innerHTML = "<b>Always-On Display (AOD)</b> — always pure #000000 OLED black with &lt;0.3% lit pixels.";
+  } else {
+    hint.innerHTML = "Move mouse over watch to test <b>wrist-tilt parallax</b> · Switch tabs above to preview <b>Charging Reactor</b>, <b>AOD</b>, or <b>Bezel App</b>!";
+  }
+}
+
+function hrZoneColor(bpm) {
+  if (bpm < 60) return { color: "#38BDF8", label: "REST" };
+  if (bpm < 100) return { color: "#10B981", label: "NORMAL" };
+  if (bpm < 130) return { color: "#F59E0B", label: "CARDIO" };
+  return { color: "#EF4444", label: "PEAK" };
+}
+
+function updateSummary() {
+  let score = 14;
+  if (state.appearance === "light") score += 28;
+  FEATURES.forEach(f => { if (featureMap[f.id]) score += f.bat; });
+
+  const bar = document.getElementById("impactBar");
+  const lbl = document.getElementById("impactLabel");
+  const note = document.getElementById("impactNote");
+  bar.style.width = Math.min(100, score) + "%";
+  if (score <= 22) {
+    bar.style.background = "#10B981"; lbl.style.color = "#34d399"; lbl.textContent = "Ultra-Low (Best)";
+    note.textContent = "Pure OLED black + minimal active draw. AOD always reverts to #000000 black.";
+  } else if (score <= 38) {
+    bar.style.background = "#F59E0B"; lbl.style.color = "#FBBF24"; lbl.textContent = "Low–Moderate";
+    note.textContent = state.appearance === "light"
+      ? "Daylight Light uses more OLED power while awake, but switches to pure #000000 black in AOD."
+      : "Great balance of visuals & smoothness; still ultra-light in AOD.";
+  } else {
+    bar.style.background = "#F97316"; lbl.style.color = "#FB923C"; lbl.textContent = "Moderate (Awake Only)";
+    note.textContent = "Light theme + extra awake animations draw slightly more while looking at the watch; AOD stays ultra-low.";
+  }
+
+  const selF = FEATURES.filter(f => featureMap[f.id]).map(f => "  - " + f.name).join("\n") || "  - (none)";
+  const selS = SYSTEM_EXTRAS.filter(s => systemMap[s.id]).map(s => "  - " + s.name).join("\n") || "  - (none)";
+  document.getElementById("summaryBox").textContent = [
+    "My Ultra Modular Selection:",
+    `Appearance: ${state.appearance === "dark" ? "OLED Dark" : state.appearance === "light" ? "Daylight Light" : "Nightstand Red"}`,
+    `Accent Theme: ${ACCENTS[state.accent].label}`,
+    `Side Arcs: ${ARCS_LABELS[state.arcs]}`,
+    `Typography: ${FONT_CONFIG[state.font].label}`,
+    `Bottom-Right Default: ${state.rightSlot.toUpperCase()}`,
+    "Watch Face Features:\n" + selF,
+    "Whole-Watch & Bonus Upgrades:\n" + selS,
+  ].join("\n");
+}
+
+renderToggleGrid("featureToggles", FEATURES, featureMap);
+renderToggleGrid("systemToggles", SYSTEM_EXTRAS, systemMap);
+bindChips("appearanceChips", "appearance");
+bindChips("accentChips", "accent");
+bindChips("arcsChips", "arcs", "arcsStatus", ARCS_LABELS);
+bindChips("fontChips", "font", "fontStatus", { bold: "Ultra Bold", mono: "Chrono Mono", light: "Ultra Thin" });
+bindChips("rightSlotChips", "rightSlot");
+
+document.getElementById("bpmSlider").oninput = e => { state.bpm = +e.target.value; document.getElementById("bpmVal").textContent = state.bpm; };
+document.getElementById("stepsSlider").oninput = e => { state.stepsPct = +e.target.value; document.getElementById("stepsVal").textContent = state.stepsPct + "%"; };
+document.getElementById("batSlider").oninput = e => { state.battery = +e.target.value; document.getElementById("batVal").textContent = state.battery + "%"; };
+
+document.getElementById("copyBtn").onclick = async () => {
+  const txt = document.getElementById("summaryBox").textContent;
+  try {
+    await navigator.clipboard.writeText(txt);
+  } catch {
+    const ta = document.createElement("textarea");
+    ta.value = txt; document.body.appendChild(ta); ta.select();
+    document.execCommand("copy"); ta.remove();
+  }
+  const b = document.getElementById("copyBtn");
+  b.textContent = "Copied! Paste into chat";
+  setTimeout(() => b.textContent = "Copy My Selection to Paste in Chat", 1800);
+};
+
+document.getElementById("resetBtn").onclick = () => location.reload();
+
+canvas.addEventListener("mousemove", e => {
+  const r = canvas.getBoundingClientRect();
+  state.tiltX = ((e.clientX - r.left) / r.width - 0.5) * 2;
+  state.tiltY = ((e.clientY - r.top) / r.height - 0.5) * 2;
+});
+canvas.addEventListener("mouseleave", () => { state.tiltX = 0; state.tiltY = 0; });
+canvas.addEventListener("wheel", e => {
+  if (state.previewMode !== "dial") return;
+  e.preventDefault();
+  const step = e.deltaY > 0 ? 1 : -1;
+  state.dialIndex = (state.dialIndex + step + DIAL_APPS.length) % DIAL_APPS.length;
+  state.dialTarget += step * (360 / DIAL_APPS.length);
+}, { passive: false });
+canvas.addEventListener("click", e => {
+  if (state.previewMode !== "dial") return;
+  const r = canvas.getBoundingClientRect();
+  const cx = (e.clientX - r.left) / r.width - 0.5;
+  const cy = (e.clientY - r.top) / r.height - 0.5;
+  if (Math.hypot(cx, cy) < 0.16) {
+    state.dialFlashUntil = performance.now() + 900;
+    return;
+  }
+  const step = cx > 0 ? 1 : -1;
+  state.dialIndex = (state.dialIndex + step + DIAL_APPS.length) % DIAL_APPS.length;
+  state.dialTarget += step * (360 / DIAL_APPS.length);
+});
+
+function roundRectPath(x, y, w, h, r) {
+  ctx.beginPath();
+  ctx.roundRect(x, y, w, h, r);
+}
+
+function drawArc(cx, cy, r, sDeg, eDeg, color, width) {
+  if (Math.abs(eDeg - sDeg) < 0.4) return;
+  ctx.save();
+  ctx.beginPath();
+  ctx.arc(cx, cy, r, (sDeg - 90) * Math.PI / 180, (eDeg - 90) * Math.PI / 180, false);
+  ctx.strokeStyle = color;
+  ctx.lineWidth = width;
+  ctx.lineCap = "round";
+  ctx.stroke();
+  ctx.restore();
+}
+
+function drawComet(cx, cy, r, headDeg, trailDeg, color, headColor, alphaScale) {
+  const segs = 60;
+  for (let i = 0; i < segs; i++) {
+    const t0 = i / segs, t1 = (i + 1) / segs;
+    const a0 = (headDeg - trailDeg * (1 - t0) - 90) * Math.PI / 180;
+    const a1 = (headDeg - trailDeg * (1 - t1) - 90) * Math.PI / 180;
+    const inten = Math.pow(t1, 2.0);
+    ctx.beginPath();
+    ctx.arc(cx, cy, r, a0, a1);
+    ctx.strokeStyle = color;
+    ctx.globalAlpha = inten * 0.9 * alphaScale;
+    ctx.lineWidth = 1.6 + 6.5 * inten;
+    ctx.lineCap = "round";
+    ctx.stroke();
+  }
+  ctx.globalAlpha = alphaScale;
+  const ha = (headDeg - 90) * Math.PI / 180;
+  const hx = cx + Math.cos(ha) * r, hy = cy + Math.sin(ha) * r;
+  const g = ctx.createRadialGradient(hx, hy, 1, hx, hy, 13);
+  g.addColorStop(0, headColor);
+  g.addColorStop(0.4, color);
+  g.addColorStop(1, "rgba(0,0,0,0)");
+  ctx.fillStyle = g;
+  ctx.beginPath(); ctx.arc(hx, hy, 13, 0, Math.PI * 2); ctx.fill();
+
+  ctx.strokeStyle = headColor;
+  ctx.lineWidth = 3.2;
+  ctx.lineCap = "round";
+  ctx.beginPath();
+  ctx.moveTo(cx + Math.cos(ha) * 197, cy + Math.sin(ha) * 197);
+  ctx.lineTo(cx + Math.cos(ha) * 217, cy + Math.sin(ha) * 217);
+  ctx.stroke();
+  ctx.globalAlpha = 1;
+}
+
+function drawDialApp() {
+  ctx.clearRect(0, 0, 450, 450);
+  ctx.fillStyle = "#000";
+  ctx.beginPath(); ctx.arc(225, 225, 225, 0, Math.PI * 2); ctx.fill();
+
+  state.dialAngle += (state.dialTarget - state.dialAngle) * 0.16;
+  const accent = state.appearance === "red" ? "#EF4444" : ACCENTS[state.accent].hex;
+
+  ctx.save();
+  ctx.translate(225, 225);
+  ctx.rotate(-state.dialAngle * Math.PI / 180);
+  for (let i = 0; i < 48; i++) {
+    const a = i * (360 / 48) * Math.PI / 180;
+    ctx.strokeStyle = i % 6 === 0 ? accent : "rgba(255,255,255,0.22)";
+    ctx.lineWidth = i % 6 === 0 ? 3 : 1.5;
+    ctx.beginPath();
+    ctx.moveTo(Math.cos(a) * 204, Math.sin(a) * 204);
+    ctx.lineTo(Math.cos(a) * 216, Math.sin(a) * 216);
+    ctx.stroke();
+  }
+  ctx.restore();
+
+  ctx.fillStyle = accent;
+  ctx.beginPath(); ctx.moveTo(225, 28); ctx.lineTo(217, 14); ctx.lineTo(233, 14); ctx.closePath(); ctx.fill();
+
+  const stepDeg = 360 / DIAL_APPS.length;
+  DIAL_APPS.forEach((app, i) => {
+    const rel = ((i * stepDeg - state.dialAngle) % 360 + 540) % 360 - 180;
+    const rad = (rel - 90) * Math.PI / 180;
+    const x = 225 + Math.cos(rad) * 148;
+    const y = 225 + Math.sin(rad) * 148;
+    const focus = Math.max(0, 1 - Math.abs(rel) / 65);
+    const sz = 25 + focus * 14;
+
+    ctx.save();
+    ctx.globalAlpha = 0.42 + focus * 0.58;
+    ctx.fillStyle = focus > 0.65 ? app.color : "#1C2029";
+    ctx.strokeStyle = focus > 0.65 ? "#fff" : "#323846";
+    ctx.lineWidth = focus > 0.65 ? 2.5 : 1.2;
+    ctx.beginPath(); ctx.arc(x, y, sz, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = focus > 0.65 ? "#000" : "#E5E7EB";
+    ctx.font = `700 ${Math.round(18 + focus * 8)}px "Liberation Sans", sans-serif`;
+    ctx.textAlign = "center"; ctx.textBaseline = "middle";
+    ctx.fillText(app.icon, x, y + 1);
+    ctx.restore();
+  });
+
+  const cur = DIAL_APPS[state.dialIndex];
+  const flashing = performance.now() < state.dialFlashUntil;
+  const g = ctx.createRadialGradient(225, 225, 10, 225, 225, 86);
+  g.addColorStop(0, cur.color + (flashing ? "88" : "33")); g.addColorStop(1, "rgba(0,0,0,0)");
+  ctx.fillStyle = g;
+  ctx.beginPath(); ctx.arc(225, 225, 86, 0, Math.PI * 2); ctx.fill();
+
+  ctx.fillStyle = flashing ? cur.color : "#12151C";
+  ctx.strokeStyle = cur.color;
+  ctx.lineWidth = 2.5;
+  ctx.beginPath(); ctx.arc(225, 225, 68, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+
+  ctx.fillStyle = flashing ? "#000" : "#FFF";
+  ctx.font = '700 20px "Liberation Sans", sans-serif'; ctx.textAlign = "center"; ctx.textBaseline = "middle";
+  ctx.fillText(flashing ? "OPENING..." : cur.name, 225, 214);
+  ctx.fillStyle = flashing ? "#111" : cur.color;
+  ctx.font = '700 11px "Liberation Sans", sans-serif';
+  ctx.fillText(flashing ? cur.name.toUpperCase() : cur.sub.toUpperCase(), 225, 238);
+  ctx.fillStyle = flashing ? "rgba(0,0,0,0.55)" : "rgba(255,255,255,0.45)";
+  ctx.font = '600 9px "Liberation Sans", sans-serif';
+  ctx.fillText("TWIST BEZEL", 225, 256);
+}
+
+function draw() {
+  const d = new Date();
+  const ms = d.getSeconds() + d.getMilliseconds() / 1000;
+  const min = d.getMinutes(), hr24 = d.getHours();
+  const hr12 = hr24 % 12 || 12;
+  const ampm = hr24 >= 12 ? "PM" : "AM";
+  const timeStr = `${hr12}:${String(min).padStart(2, "0")}`;
+  const secStr = String(d.getSeconds()).padStart(2, "0");
+  const dateStr = d.toLocaleDateString("en-GB", { weekday: "short", day: "numeric", month: "short" }).toUpperCase().replace(",", " ·");
+
+  if (state.previewMode === "dial") {
+    drawDialApp();
+    requestAnimationFrame(draw);
+    return;
+  }
+
+  const isCharging = state.previewMode === "charging" && featureMap.reactor;
+  const isAod = state.previewMode === "aod";
+  const isLight = state.appearance === "light" && !isAod && !isCharging;
+  const isRed = state.appearance === "red" && !isCharging;
+
+  const accent = isCharging ? "#10B981" : isRed ? "#EF4444" : ACCENTS[state.accent].hex;
+  const bg = isAod ? "#000000" : isLight ? "#F2F4F7" : "#000000";
+  const cardBg = isCharging ? "#101815" : isLight ? "#FFFFFF" : isRed ? "#0E0506" : "#141417";
+  const cardBd = isCharging ? "#10B981" : featureMap.glassBorders ? accent + "99" : isLight ? "#D3D9E2" : isRed ? "#5B1A1F" : "#303036";
+  const primaryText = isAod ? "#C8C8CE" : isCharging ? "#D8FFE9" : isLight ? "#0F172A" : isRed ? "#FCA5A5" : "#FFFFFF";
+  const mutedText = isLight ? "#64748B" : isRed ? "#991B1B" : "#94949C";
+  const tickColor = isLight ? "#1E293B" : isRed ? "#DC2626" : "#FFFFFF";
+  const fc = FONT_CONFIG[state.font];
+
+  ctx.clearRect(0, 0, 450, 450);
+  ctx.save();
+  ctx.beginPath(); ctx.arc(225, 225, 225, 0, Math.PI * 2); ctx.clip();
+  ctx.fillStyle = bg; ctx.fillRect(0, 0, 450, 450);
+
+  // AOD Minimal Corner-Bracket Mode
+  if (isAod) {
+    ctx.strokeStyle = accent;
+    ctx.globalAlpha = 0.65;
+    ctx.lineWidth = 1.6;
+    [0, 90, 180, 270].forEach(deg => {
+      const a = (deg - 90) * Math.PI / 180;
+      ctx.beginPath();
+      ctx.moveTo(225 + Math.cos(a) * 204, 225 + Math.sin(a) * 204);
+      ctx.lineTo(225 + Math.cos(a) * 214, 225 + Math.sin(a) * 214);
+      ctx.stroke();
+    });
+    ctx.globalAlpha = 0.42;
+    [36, 126, 216, 306].forEach(s => drawArc(225, 225, 214, s, s + 18, accent, 1.4));
+    ctx.globalAlpha = 0.72;
+    ctx.fillStyle = accent;
+    ctx.font = `${fc.labelWeight} 14px ${fc.stack}`; ctx.textAlign = "center"; ctx.textBaseline = "middle";
+    ctx.fillText(dateStr, 225, 80);
+    ctx.globalAlpha = 0.78;
+    ctx.fillStyle = "#E5E7EB";
+    ctx.font = `${fc.timeWeight} ${fc.timeSize}px ${fc.stack}`;
+    ctx.fillText(timeStr, 192, 178);
+    ctx.restore();
+    requestAnimationFrame(draw);
+    return;
+  }
+
+  // Sapphire Sunburst Micro-Sheen
+  if (featureMap.sunburst) {
+    ctx.save();
+    ctx.translate(225, 225);
+    ctx.rotate(state.tiltX * 0.28);
+    for (let i = 0; i < 60; i++) {
+      const a = (i / 60) * Math.PI * 2;
+      const alpha = (i % 2 === 0 ? 0.036 : 0.012) * (isLight ? 1.5 : 1.0);
+      ctx.fillStyle = isLight ? `rgba(15,23,42,${alpha})` : `rgba(255,255,255,${alpha})`;
+      ctx.beginPath(); ctx.moveTo(0, 0); ctx.arc(0, 0, 196, a, a + 0.048); ctx.closePath(); ctx.fill();
+    }
+    ctx.restore();
+  }
+
+  // Time Glow Halo
+  if (featureMap.glowHalo) {
+    const gx = 225 + state.tiltX * 7, gy = 172 + state.tiltY * 5;
+    const g = ctx.createRadialGradient(gx, gy, 10, gx, gy, 155);
+    g.addColorStop(0, accent + (isCharging ? "55" : isLight ? "22" : "35"));
+    g.addColorStop(1, "rgba(0,0,0,0)");
+    ctx.fillStyle = g;
+    ctx.fillRect(0, 0, 450, 450);
+  }
+
+  // Locked Bezel + Comet + Reactor Group
+  const ox = state.tiltX * 3.5, oy = state.tiltY * 3.5;
+  ctx.save();
+  ctx.translate(ox, oy);
+
+  if (isCharging) {
+    const pulse = 0.58 + 0.42 * Math.abs(((ms % 2) - 1));
+    ctx.save();
+    ctx.globalAlpha = pulse;
+    ctx.strokeStyle = "rgba(16,185,129,0.45)";
+    ctx.lineWidth = 26;
+    ctx.beginPath(); ctx.arc(225, 225, 208, 0, Math.PI * 2); ctx.stroke();
+    ctx.fillStyle = "rgba(16,185,129,0.08)";
+    ctx.beginPath(); ctx.arc(225, 225, 196, 0, Math.PI * 2); ctx.fill();
+    ctx.strokeStyle = "#34D399"; ctx.lineWidth = 3;
+    ctx.beginPath(); ctx.arc(225, 225, 220, 0, Math.PI * 2); ctx.stroke();
+    ctx.lineWidth = 2; ctx.globalAlpha = pulse * 0.8;
+    ctx.beginPath(); ctx.arc(225, 225, 196, 0, Math.PI * 2); ctx.stroke();
+    ctx.restore();
+  }
+
+  // Outer & inner machined rings
+  ctx.strokeStyle = isLight ? "rgba(30,41,59,0.22)" : "rgba(255,255,255,0.2)";
+  ctx.lineWidth = 1.2;
+  ctx.beginPath(); ctx.arc(225, 225, 220, 0, Math.PI * 2); ctx.stroke();
+  ctx.globalAlpha = 0.1;
+  ctx.beginPath(); ctx.arc(225, 225, 196, 0, Math.PI * 2); ctx.stroke();
+  ctx.globalAlpha = 1;
+
+  // 60 precision ticks
+  for (let i = 0; i < 60; i++) {
+    const a = (i * 6 - 90) * Math.PI / 180;
+    const isCard = i % 15 === 0, isMaj = i % 5 === 0;
+    const rIn = isCard ? 199 : isMaj ? 202 : 206;
+    ctx.strokeStyle = tickColor;
+    ctx.globalAlpha = isCard ? 0.92 : isMaj ? 0.7 : 0.32;
+    ctx.lineWidth = isCard ? 3.2 : isMaj ? 2.4 : 1.4;
+    ctx.beginPath();
+    ctx.moveTo(225 + Math.cos(a) * rIn, 225 + Math.sin(a) * rIn);
+    ctx.lineTo(225 + Math.cos(a) * 215, 225 + Math.sin(a) * 215);
+    ctx.stroke();
+  }
+  ctx.globalAlpha = 1;
+
+  // Aerospace Degree Numerals (auto-clears Side Arcs!)
+  if (featureMap.compassRing) {
+    const degR = state.arcs === "none" ? 186 : 174;
+    ctx.fillStyle = isLight ? "rgba(30,41,59,0.58)" : "rgba(255,255,255,0.45)";
+    ctx.font = `700 9px ${fc.stack}`;
+    ctx.textAlign = "center"; ctx.textBaseline = "middle";
+    for (let i = 5; i <= 60; i += 5) {
+      if (i % 15 === 0) continue;
+      // Avoid crowding active arc labels
+      if (state.arcs !== "none" && (i === 20 || i === 40)) continue;
+      const a = (i * 6 - 90) * Math.PI / 180;
+      ctx.fillText(String(i).padStart(2, "0"), 225 + Math.cos(a) * degR, 225 + Math.sin(a) * degR);
+    }
+  }
+
+  // Minute Horizon Chevron
+  if (featureMap.minutePip) {
+    const ma = ((min * 6 + d.getSeconds() * 0.1) - 90) * Math.PI / 180;
+    ctx.save();
+    ctx.translate(225 + Math.cos(ma) * 192, 225 + Math.sin(ma) * 192);
+    ctx.rotate(ma + Math.PI / 2);
+    ctx.fillStyle = accent;
+    ctx.beginPath(); ctx.moveTo(0, -5); ctx.lineTo(-4.8, 3.5); ctx.lineTo(4.8, 3.5); ctx.closePath(); ctx.fill();
+    ctx.restore();
+  }
+
+  // Laser Comet Sweep
+  const headDeg = isCharging ? ms * 12 : ms * 6;
+  drawComet(225, 225, 207.5, headDeg, 78, accent, isLight ? "#0F172A" : "#FFFFFF", 1);
+  if (featureMap.twinComet) {
+    drawComet(225, 225, 207.5, (headDeg + 180) % 360, 42, accent, isLight ? "#334155" : "#E5E7EB", 0.52);
+  }
+  ctx.restore();
+
+  // Side Arcs (with crisp unambiguous endpoint badges so Day&Hour vs Steps&Battery is immediately obvious!)
+  if (state.arcs === "dayhour") {
+    const dayPct = (hr24 * 60 + min) / 1440;
+    const hrPct = min / 60;
+    const trk = isLight ? "#CBD5E1" : "#262A33";
+    const rightCol = isRed ? "#DC2626" : "#38BDF8";
+    drawArc(225, 225, 187, 236, 304, trk, 8);
+    drawArc(225, 225, 187, 236, 236 + dayPct * 68, accent, 8);
+    drawArc(225, 225, 187, 56, 124, trk, 8);
+    drawArc(225, 225, 187, 124 - hrPct * 68, 124, rightCol, 8);
+
+    ctx.font = `700 9px ${fc.stack}`; ctx.textAlign = "center"; ctx.textBaseline = "middle";
+    ctx.fillStyle = accent;   ctx.fillText(`DAY ${Math.round(dayPct * 100)}%`, 92, 108);
+    ctx.fillStyle = rightCol; ctx.fillText(`HR ${min}m`, 358, 108);
+  } else if (state.arcs === "stepsbat") {
+    const trk = isLight ? "#CBD5E1" : "#262A33";
+    const batCol = isRed ? "#EF4444" : (isCharging || state.battery > 25) ? "#10B981" : state.battery > 15 ? "#F59E0B" : "#EF4444";
+    drawArc(225, 225, 187, 236, 304, trk, 8);
+    drawArc(225, 225, 187, 236, 236 + (state.stepsPct / 100) * 68, accent, 8);
+    drawArc(225, 225, 187, 56, 124, trk, 8);
+    drawArc(225, 225, 187, 124 - (state.battery / 100) * 68, 124, batCol, 8);
+
+    ctx.font = `700 9px ${fc.stack}`; ctx.textAlign = "center"; ctx.textBaseline = "middle";
+    ctx.fillStyle = accent; ctx.fillText(`STP ${state.stepsPct}%`, 92, 108);
+    ctx.fillStyle = batCol; ctx.fillText(`BAT ${state.battery}%`, 358, 108);
+  }
+
+  // Top Date Pill
+  roundRectPath(128, 66, 194, 28, 14);
+  ctx.fillStyle = cardBg; ctx.fill(); ctx.strokeStyle = cardBd; ctx.lineWidth = 1.2; ctx.stroke();
+  ctx.fillStyle = accent; ctx.font = `${fc.labelWeight} 14px ${fc.stack}`; ctx.textAlign = "center"; ctx.textBaseline = "middle";
+  ctx.fillText(dateStr, 225, 81);
+
+  // Optional UTC Mini Badge
+  if (featureMap.utcBadge) {
+    const utcStr = `UTC ${String(d.getUTCHours()).padStart(2, "0")}:${String(d.getUTCMinutes()).padStart(2, "0")}`;
+    roundRectPath(182, 99, 86, 18, 9);
+    ctx.fillStyle = isLight ? "#E2E8F0" : "#181B22"; ctx.fill();
+    ctx.fillStyle = mutedText; ctx.font = `700 10px ${fc.stack}`;
+    ctx.fillText(utcStr, 225, 108.5);
+  }
+
+  // Hero Digital Time (clearly reflects Ultra Bold vs Chrono Mono vs Ultra Thin!)
+  ctx.fillStyle = primaryText;
+  ctx.font = `${fc.timeWeight} ${fc.timeSize}px ${fc.stack}`;
+  ctx.textAlign = "center"; ctx.textBaseline = "middle";
+  ctx.fillText(timeStr, 191, featureMap.utcBadge ? 185 : 178);
+
+  // Stacked AM/PM + Seconds
+  ctx.fillStyle = mutedText; ctx.font = `${fc.labelWeight} 15px ${fc.stack}`;
+  ctx.fillText(ampm, 344, 152);
+  ctx.fillStyle = accent; ctx.font = `${fc.timeWeight} ${fc.secSize}px ${fc.stack}`;
+  ctx.fillText(secStr, 344, 189);
+
+  // Horizon Divider
+  if (featureMap.horizonBar) {
+    roundRectPath(108, 251, 234, 3, 1.5);
+    ctx.fillStyle = accent; ctx.fill();
+  }
+
+  // Bottom-Left Steps Card
+  roundRectPath(82, 268, 138, 82, 22);
+  ctx.fillStyle = cardBg; ctx.fill(); ctx.strokeStyle = cardBd; ctx.lineWidth = 1.5; ctx.stroke();
+  const estSteps = Math.round(state.stepsPct * 100).toLocaleString();
+  ctx.fillStyle = primaryText; ctx.font = `${fc.timeWeight === "400" ? "600" : "700"} ${state.font === "mono" ? 23 : 28}px ${fc.stack}`;
+  ctx.fillText(estSteps, 151, 300);
+  ctx.fillStyle = accent; ctx.font = `${fc.labelWeight} ${state.font === "mono" ? 11 : 12}px ${fc.stack}`;
+  ctx.fillText(`STEPS · ${state.stepsPct}%`, 151, 326);
+  if (systemMap.stepsBar) {
+    roundRectPath(102, 337, 98, 4, 2);
+    ctx.fillStyle = isLight ? "#DDE2EA" : "#282A2E"; ctx.fill();
+    if (state.stepsPct > 0) {
+      roundRectPath(102, 337, Math.max(4, 98 * state.stepsPct / 100), 4, 2);
+      ctx.fillStyle = accent; ctx.fill();
+    }
+  }
+
+  // Bottom-Right Customizable Card
+  const slotData = {
+    bpm:   { val: String(state.bpm), lbl: featureMap.hrZoneGlow ? hrZoneColor(state.bpm).label : "BPM", col: isRed ? "#EF4444" : (featureMap.hrZoneGlow ? hrZoneColor(state.bpm).color : "#F43F5E") },
+    sleep: { val: "7h 18m", lbl: "SLEEP", col: isRed ? "#EF4444" : "#818CF8" },
+    baro:  { val: "1012", lbl: "HPA", col: isRed ? "#EF4444" : "#38BDF8" },
+    spo2:  { val: "98%", lbl: "SPO2", col: isRed ? "#EF4444" : "#2DD4BF" },
+    water: { val: "5 / 8", lbl: "WATER", col: isRed ? "#EF4444" : "#0EA5E9" },
+  }[state.rightSlot];
+
+  const hrPulse = (state.rightSlot === "bpm" && featureMap.hrZoneGlow)
+    ? 0.5 + 0.5 * Math.pow(Math.sin(ms * Math.PI * (state.bpm / 60)), 6) : 0;
+
+  roundRectPath(230, 268, 138, 82, 22);
+  ctx.fillStyle = cardBg; ctx.fill();
+  ctx.strokeStyle = (state.rightSlot === "bpm" && featureMap.hrZoneGlow) ? slotData.col + "AA" : cardBd;
+  ctx.lineWidth = 1.5; ctx.stroke();
+
+  if (state.rightSlot === "bpm" && featureMap.hrZoneGlow) {
+    ctx.save();
+    ctx.fillStyle = slotData.col;
+    ctx.globalAlpha = 0.35 + hrPulse * 0.65;
+    ctx.beginPath(); ctx.arc(348, 286, 4 + hrPulse * 2.5, 0, Math.PI * 2); ctx.fill();
+    ctx.restore();
+  }
+
+  ctx.fillStyle = primaryText;
+  ctx.font = `${fc.timeWeight === "400" ? "600" : "700"} ${state.rightSlot === "sleep" ? (state.font === "mono" ? 20 : 24) : (state.font === "mono" ? 25 : 29)}px ${fc.stack}`;
+  ctx.fillText(slotData.val, 299, 302);
+  ctx.fillStyle = slotData.col;
+  ctx.font = `${fc.labelWeight} 12px ${fc.stack}`;
+  ctx.fillText(slotData.lbl, 299, 329);
+
+  // Bottom Battery / Charging Pill
+  const isCrit = !isCharging && state.battery <= 15;
+  roundRectPath(146, 366, 158, 36, 18);
+  ctx.fillStyle = isCharging ? "#0E2219" : isCrit ? "#261214" : cardBg;
+  ctx.fill();
+  ctx.strokeStyle = isCharging ? "#10B981" : isCrit ? "#EF4444" : cardBd;
+  ctx.lineWidth = isCharging ? 1.6 : 1.4; ctx.stroke();
+
+  ctx.fillStyle = isCharging ? "#34D399" : isCrit ? "#EF4444" : primaryText;
+  ctx.font = `${fc.timeWeight === "400" ? "600" : "700"} ${state.font === "mono" ? 17 : 19}px ${fc.stack}`;
+  ctx.fillText(isCharging ? `⚡ ${state.battery}%` : `${state.battery}%`, 225, 385);
+
+  ctx.restore();
+  requestAnimationFrame(draw);
+}
+
+syncThemeVar();
+updateSummary();
+requestAnimationFrame(draw);
+</script>
+</body>
+</html>

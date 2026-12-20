@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Ultra Modular</string>
+    <string name="appearance_label">Appearance</string>
+    <string name="appearance_dark">OLED Dark</string>
+    <string name="appearance_light">Daylight Light</string>
+    <string name="appearance_red">Nightstand Red</string>
+    <string name="side_arcs_label">Side Arcs</string>
+    <string name="arcs_none">Clean (No Arcs)</string>
+    <string name="arcs_time">Day &amp; Hour</string>
+    <string name="arcs_stats">Steps &amp; Battery</string>
+    <string name="theme_color_label">Accent Theme</string>
+    <string name="theme_orange">Ultra Orange</string>
+    <string name="theme_blue">Titanium Blue</string>
+    <string name="theme_green">Activity Green</string>
+    <string name="theme_white">Stealth White</string>
+    <string name="slot_right_label">Bottom Right</string>
+</resources>
