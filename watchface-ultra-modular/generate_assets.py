@@ -4,8 +4,9 @@ import math
 import os
 from PIL import Image, ImageDraw, ImageFilter, ImageFont
 
-OUT = "/home/vencut/watchface-ultra-modular/src/res/drawable-nodpi"
-BUILD = "/home/vencut/watchface-ultra-modular/build"
+BASE_DIR = os.path.dirname(os.path.abspath(__file__))
+OUT = os.path.join(BASE_DIR, "src", "res", "drawable-nodpi")
+BUILD = os.path.join(BASE_DIR, "build")
 os.makedirs(OUT, exist_ok=True)
 os.makedirs(BUILD, exist_ok=True)
 
